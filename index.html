@@ -50,10 +50,11 @@ const DB = 'https://know-your-crowd-votes-default-rtdb.firebaseio.com';
 const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const $ = id => document.getElementById(id);
 const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?' } };
-const ed = EDITIONS[new URLSearchParams(location.search).get('t')] || null;
-if (ed) { document.body.classList.add(ed.cls); $('label').textContent = ed.label; document.title = 'Secret vote | ' + ed.title; }
+let ed = null, edKey = '';
+function setEd(key) { if (ed || !EDITIONS[key]) return; ed = EDITIONS[key]; edKey = key; document.body.classList.add(ed.cls); $('label').textContent = ed.label; document.title = 'Secret vote | ' + ed.title; drawLights(); }
+function drawLights() { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'][i%4]+'">♥</span>').join('') : h; }
 const statusEl = $('status'), optionsEl = $('options'), promptEl = $('prompt');
-(() => { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'][i%4]+'">♥</span>').join('') : h; })();
+drawLights(); setEd(new URLSearchParams(location.search).get('t'));
 let guest;
 try { guest = localStorage.getItem('kyc-voter'); if (!guest) { guest = Array.from(crypto.getRandomValues(new Uint8Array(10)), n => n.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kyc-voter', guest); } }
 catch { guest = Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -95,6 +96,7 @@ async function vote(key, i) {
   finally { sending = false; }
 }
 function apply(next) {
+  if (next && next.ed) setEd(next.ed);
   const changed = JSON.stringify(next) !== JSON.stringify(round);
   round = next;
   if (changed) draw();
@@ -111,7 +113,7 @@ if (!room) {
   statusEl.textContent = 'It\u2019s the 6-character code on the big screen.';
   const f = document.createElement('form');
   f.innerHTML = '<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Room code" placeholder="ABC123" style="font:700 1.6rem system-ui;letter-spacing:.2em;text-transform:uppercase;width:100%;padding:.7rem 1rem;border-radius:.7rem;border:2px solid #f4c86a;background:#0c1b16;color:#fff6e3;text-align:center"><button type="submit" style="justify-content:center;font-weight:800">Join the vote</button>';
-  f.addEventListener('submit', e => { e.preventDefault(); const c = f.querySelector('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.search = '?r=' + c + (ed ? '&t=' + new URLSearchParams(location.search).get('t') : ''); else statusEl.textContent = 'Room codes have 6 letters and numbers.'; });
+  f.addEventListener('submit', e => { e.preventDefault(); const c = f.querySelector('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.search = '?r=' + c + (edKey ? '&t=' + edKey : ''); else statusEl.textContent = 'Room codes have 6 letters and numbers.'; });
   optionsEl.append(f);
 } else {
   $('room').textContent = 'Room ' + room;
