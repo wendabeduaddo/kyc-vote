@@ -32,6 +32,15 @@ body.gal{color:#fff0f6;background:radial-gradient(ellipse at 15% -5%,#7a1f45 0,t
 .gal #status{color:#ffd6e6}.gal .room,.gal .secret{color:#f3c6d8}
 .gal .lights{background:none;display:flex;justify-content:space-around;height:30px}.gal .lights i{display:none}.gal .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
 .gal #code{border-color:#ff9ec4!important;background:#2a0f1f!important;color:#fff0f6!important}
+body.baby{color:#fdf6ec;background:radial-gradient(ellipse at 15% -5%,#4e3a30 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#3c3128 0,transparent 55%),#1e1915}
+.baby main{background:#29221ce6;border-color:#eac69066}.baby main:before{background:linear-gradient(90deg,#c9b89c,#eac690,#f8e6c6,#eac690,#c9b89c)}
+.baby .label{color:#eac690}.baby button{background:#342b23;border-color:#eac6904d;color:#fdf6ec}
+.baby button strong{background:radial-gradient(circle at 35% 30%,#e3ba7a,#a77b48 70%);border-color:#f8e6c6;color:#fff}
+.baby button[aria-pressed=true]{background:#eac690;color:#2a2018;border-color:#f8e6c6;box-shadow:0 0 16px #eac69066}
+.baby #status{color:#f8e6c6}.baby .room,.baby .secret{color:#e6d9c6}
+.baby .lights{background:none;display:flex;justify-content:space-around;height:30px}.baby .lights i{display:none}.baby .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
+.baby #code{border-color:#eac690!important;background:#1b1612!important;color:#fdf6ec!important}
+.baby button,.baby #code{border-radius:999px}.baby button{border-radius:1rem}.baby h1{font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -49,10 +58,10 @@ body.gal{color:#fff0f6;background:radial-gradient(ellipse at 15% -5%,#7a1f45 0,t
 const DB = 'https://know-your-crowd-votes-default-rtdb.firebaseio.com';
 const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const $ = id => document.getElementById(id);
-const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?' } };
+const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?', sym: '♥', cols: ['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'] }, baby: { cls: 'baby', label: 'Coo or Boo? · Secret vote', title: 'Coo or Boo?', sym: '▼', cols: ['#eac690','#f3bcc8','#c9dcc2','#f8e6c6'] } };
 let ed = null, edKey = '';
 function setEd(key) { if (ed || !EDITIONS[key]) return; ed = EDITIONS[key]; edKey = key; document.body.classList.add(ed.cls); $('label').textContent = ed.label; document.title = 'Secret vote | ' + ed.title; drawLights(); }
-function drawLights() { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'][i%4]+'">♥</span>').join('') : h; }
+function drawLights() { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+ed.cols[i%4]+'">'+ed.sym+'</span>').join('') : h; }
 const statusEl = $('status'), optionsEl = $('options'), promptEl = $('prompt');
 drawLights(); setEd(new URLSearchParams(location.search).get('t'));
 let guest;
