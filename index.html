@@ -41,6 +41,15 @@ body.baby{color:#fdf6ec;background:radial-gradient(ellipse at 15% -5%,#4e3a30 0,
 .baby .lights{background:none;display:flex;justify-content:space-around;height:30px}.baby .lights i{display:none}.baby .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
 .baby #code{border-color:#eac690!important;background:#1b1612!important;color:#fdf6ec!important}
 .baby button,.baby #code{border-radius:999px}.baby button{border-radius:1rem}.baby h1{font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-.01em}
+body.snug{color:#fbf3ee;background:radial-gradient(ellipse at 15% -5%,#3e5675 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#2c3d55 0,transparent 55%),#1b2636}
+.snug main{background:#223047e6;border-color:#f4b39366}.snug main:before{background:linear-gradient(90deg,#8fa9c8,#f4b393,#fbe0cf,#f4b393,#8fa9c8)}
+.snug .label{color:#f4b393}.snug button{background:#2c3d55;border-color:#f4b3934d;color:#fbf3ee}
+.snug button strong{background:radial-gradient(circle at 35% 30%,#f7c2a6,#d9825c 70%);border-color:#fbe0cf;color:#fff}
+.snug button[aria-pressed=true]{background:#f4b393;color:#1b2636;border-color:#fbe0cf;box-shadow:0 0 16px #f4b39366}
+.snug #status{color:#fbe0cf}.snug .room,.snug .secret{color:#d6e0ec}
+.snug .lights{background:none;display:flex;justify-content:space-around;height:30px}.snug .lights i{display:none}.snug .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
+.snug #code{border-color:#f4b393!important;background:#162030!important;color:#fbf3ee!important}
+.snug button,.snug #code{border-radius:999px}.snug button{border-radius:1rem}.snug h1{font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -58,7 +67,7 @@ body.baby{color:#fdf6ec;background:radial-gradient(ellipse at 15% -5%,#4e3a30 0,
 const DB = 'https://know-your-crowd-votes-default-rtdb.firebaseio.com';
 const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const $ = id => document.getElementById(id);
-const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?', sym: '♥', cols: ['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'] }, baby: { cls: 'baby', label: 'Coo or Boo? · Secret vote', title: 'Coo or Boo?', sym: '▼', cols: ['#eac690','#f3bcc8','#c9dcc2','#f8e6c6'] } };
+const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?', sym: '♥', cols: ['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'] }, baby: { cls: 'baby', label: 'Coo or Boo? · Secret vote', title: 'Coo or Boo?', sym: '▼', cols: ['#eac690','#f3bcc8','#c9dcc2','#f8e6c6'] }, snug: { cls: 'snug', label: 'Snuggle or Struggle? · Secret vote', title: 'Snuggle or Struggle?', sym: '☾', cols: ['#f4b393','#a9c1dc','#fbe0cf','#7f9cc0'] } };
 let ed = null, edKey = '';
 function setEd(key) { if (ed || !EDITIONS[key]) return; ed = EDITIONS[key]; edKey = key; document.body.classList.add(ed.cls); $('label').textContent = ed.label; document.title = 'Secret vote | ' + ed.title; drawLights(); }
 function drawLights() { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+ed.cols[i%4]+'">'+ed.sym+'</span>').join('') : h; }
